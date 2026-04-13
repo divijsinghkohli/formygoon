@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A little something...</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffb6c1 0%, #ffc0cb 40%, #ffaabb 70%, #ff9aaa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Quicksand', sans-serif;
+      overflow: hidden;
+      color: white;
+    }
+
+    /* ── floating CSS hearts background ── */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .heart-float {
+      position: absolute;
+      bottom: -60px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    /* CSS heart shape */
+    .heart-float::before,
+    .heart-float::after {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,0.55);
+      border-radius: 50%;
+    }
+    /* body of heart built from pseudo + the div itself rotated */
+    .heart-shape {
+      position: relative;
+      display: inline-block;
+      transform: rotate(-45deg);
+      background: rgba(255,255,255,0.55);
+      border-radius: 2px;
+    }
+    .heart-shape::before {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,0.55);
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      top: -50%;
+      left: 0;
+    }
+    .heart-shape::after {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,0.55);
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 50%;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0;   transform: translateY(0)   rotate(0deg); }
+      8%   { opacity: 1; }
+      85%  { opacity: 0.6; }
+      100% { opacity: 0;   transform: translateY(-110vh) rotate(20deg); }
+    }
+
+    /* ── card ── */
+    #card {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2.5rem 3rem;
+      max-width: 580px;
+      width: 92%;
+    }
+
+    /* ── section visibility ── */
+    .scene { display: none; }
+    .scene.active { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+
+    /* ── intro big heart ── */
+    .big-heart-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .big-heart {
+      width: 72px;
+      height: 72px;
+      position: relative;
+      display: inline-block;
+      transform: rotate(-45deg);
+      background: white;
+      border-radius: 4px;
+      animation: heartBeat 1.3s ease-in-out infinite;
+    }
+    .big-heart::before {
+      content: '';
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      top: -50%;
+      left: 0;
+    }
+    .big-heart::after {
+      content: '';
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 50%;
+    }
+    @keyframes heartBeat {
+      0%, 100% { transform: rotate(-45deg) scale(1);    }
+      15%       { transform: rotate(-45deg) scale(1.25); }
+      30%       { transform: rotate(-45deg) scale(1);    }
+      45%       { transform: rotate(-45deg) scale(1.12); }
+      60%       { transform: rotate(-45deg) scale(1);    }
+    }
+
+    /* ── typewriter text ── */
+    .type-text {
+      font-weight: 700;
+      font-size: clamp(2rem, 5.5vw, 2.8rem);
+      line-height: 1.5;
+      text-shadow: 0 2px 14px rgba(180,50,70,0.18);
+      min-height: 1.5em;
+      letter-spacing: 0.01em;
+    }
+    .type-text.small {
+      font-size: clamp(1.1rem, 3vw, 1.35rem);
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .type-text.small.visible { opacity: 1; }
+
+    /* blinking cursor */
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1em;
+      background: white;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 0.75s step-end infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+    .cursor.done { animation: none; opacity: 0; }
+
+    /* ── three dots intro ── */
+    .dots-wrap {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .dots-wrap.visible { opacity: 1; }
+    .dot {
+      width: 10px; height: 10px;
+      background: white;
+      border-radius: 50%;
+      animation: dotBounce 1.2s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.6; }
+      40%            { transform: translateY(-10px); opacity: 1; }
+    }
+
+    /* ── heart burst (replaces sparkle) ── */
+    .heart-burst {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.3);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(.34,1.56,.64,1);
+    }
+    .heart-burst.visible { opacity: 1; transform: scale(1); }
+    .burst-heart {
+      width: 28px; height: 28px;
+      position: relative;
+      display: inline-block;
+      transform: rotate(-45deg);
+      background: rgba(255,255,255,0.8);
+      border-radius: 3px;
+    }
+    .burst-heart::before {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50%;
+      width: 100%; height: 100%;
+      top: -50%; left: 0;
+    }
+    .burst-heart::after {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50%;
+      width: 100%; height: 100%;
+      top: 0; left: 50%;
+    }
+
+    /* ── buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 1.4rem;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      position: relative;
+      height: 56px;
+      align-items: center;
+      width: 100%;
+    }
+    .btn-row.visible { opacity: 1; transform: translateY(0); }
+
+    .btn {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 50px;
+      padding: 0.75rem 2.4rem;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(180,60,80,0.2);
+      white-space: nowrap;
+    }
+    #btn-yes {
+      background: white;
+      color: #e05070;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    #btn-yes:hover { transform: scale(1.07); box-shadow: 0 6px 24px rgba(180,60,80,0.3); }
+
+    #btn-no {
+      background: rgba(255,255,255,0.22);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.55);
+      position: absolute;
+      transition: none;
+    }
+
+    /* ── final scene ── */
+    #scene3 { gap: 1.2rem; }
+    .final-heart-wrap {
+      opacity: 0;
+      transform: scale(0.3) rotate(-10deg);
+      animation: popIn 0.65s 0.1s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    .final-heart {
+      width: 80px; height: 80px;
+      position: relative;
+      display: inline-block;
+      transform: rotate(-45deg);
+      background: white;
+      border-radius: 4px;
+    }
+    .final-heart::before {
+      content: '';
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      width: 100%; height: 100%;
+      top: -50%; left: 0;
+    }
+    .final-heart::after {
+      content: '';
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      width: 100%; height: 100%;
+      top: 0; left: 50%;
+    }
+
+    .final-text {
+      font-weight: 700;
+      font-size: clamp(2rem, 5.5vw, 2.8rem);
+      opacity: 0;
+      transform: translateY(14px);
+      animation: slideUp 0.6s 0.35s ease forwards;
+      text-shadow: 0 2px 14px rgba(180,50,70,0.18);
+    }
+    .final-sub {
+      font-size: 1.25rem;
+      font-weight: 500;
+      opacity: 0;
+      animation: slideUp 0.6s 0.6s ease forwards;
+    }
+    @keyframes popIn {
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<div id="card">
+
+  <!-- Scene 0: intro -->
+  <div id="scene0" class="scene active">
+    <div class="big-heart-wrap">
+      <div class="big-heart"></div>
+    </div>
+    <div class="dots-wrap" id="dots">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- Scene 1: "I wanted to aksk you something..." -->
+  <div id="scene1" class="scene">
+    <p class="type-text" id="q1"><span class="cursor" id="cur1"></span></p>
+  </div>
+
+  <!-- Scene 2: dinner ask + buttons -->
+  <div id="scene2" class="scene">
+    <div class="heart-burst" id="burst2">
+      <div class="burst-heart"></div>
+      <div class="burst-heart"></div>
+      <div class="burst-heart"></div>
+    </div>
+    <p class="type-text" id="q2"><span class="cursor" id="cur2"></span></p>
+    <div class="btn-row" id="btnRow">
+      <button class="btn" id="btn-yes" onclick="handleYes()">yes</button>
+      <button class="btn" id="btn-no">no</button>
+    </div>
+  </div>
+
+  <!-- Scene 3: final -->
+  <div id="scene3" class="scene">
+    <div class="final-heart-wrap">
+      <div class="final-heart"></div>
+    </div>
+    <p class="final-text" id="finalText"></p>
+    <p class="final-sub" id="finalSub"></p>
+  </div>
+
+</div>
+
+<script>
+  /* ── CSS floating hearts ── */
+  const heartsBg = document.getElementById('heartsBg');
+  for (let i = 0; i < 24; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'heart-float';
+    const size = 12 + Math.random() * 22;
+    const shape = document.createElement('div');
+    shape.className = 'heart-shape';
+    shape.style.width  = size + 'px';
+    shape.style.height = size + 'px';
+    shape.style.background = `rgba(255,255,255,${0.3 + Math.random() * 0.35})`;
+    shape.style.setProperty('--bg', `rgba(255,255,255,${0.3 + Math.random() * 0.35})`);
+    // override pseudo background via inline style trick — use a class per heart
+    const dur = 9 + Math.random() * 12;
+    wrap.style.left = Math.random() * 100 + 'vw';
+    wrap.style.animationDuration = dur + 's';
+    wrap.style.animationDelay   = (Math.random() * dur) + 's';
+    wrap.appendChild(shape);
+
+    // pseudo-elements can't be set inline; use a <style> block per heart
+    const st = document.createElement('style');
+    const cls = 'hf' + i;
+    shape.classList.add(cls);
+    const c = `rgba(255,255,255,${(0.3 + Math.random() * 0.35).toFixed(2)})`;
+    st.textContent = `.${cls},.${cls}::before,.${cls}::after{background:${c};}`;
+    document.head.appendChild(st);
+
+    heartsBg.appendChild(wrap);
+  }
+
+  /* ── typewriter ── */
+  function typeInto(el, cursorEl, text, speed, onDone) {
+    let i = 0;
+    function tick() {
+      el.textContent = text.slice(0, i);
+      el.appendChild(cursorEl);
+      i++;
+      if (i <= text.length) setTimeout(tick, speed);
+      else { cursorEl.classList.add('done'); if (onDone) onDone(); }
+    }
+    tick();
+  }
+
+  /* ── scene management ── */
+  function showScene(id, cb) {
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    const scene = document.getElementById('scene' + id);
+    scene.classList.add('active');
+    if (cb) requestAnimationFrame(() => setTimeout(cb, 60));
+  }
+
+  /* ── scene 0: dots appear then fade out ── */
+  setTimeout(() => {
+    document.getElementById('dots').classList.add('visible');
+  }, 400);
+
+  setTimeout(() => {
+    showScene(1, () => {
+      const el  = document.getElementById('q1');
+      const cur = document.getElementById('cur1');
+      typeInto(el, cur, 'I wanted to aksk you something...', 55, () => {
+        setTimeout(() => {
+          showScene(2, () => {
+            document.getElementById('burst2').classList.add('visible');
+            const el2  = document.getElementById('q2');
+            const cur2 = document.getElementById('cur2');
+            setTimeout(() => {
+              typeInto(el2, cur2, 'dinner at my place, thursday at 7:00?', 52, () => {
+                setTimeout(() => {
+                  document.getElementById('btnRow').classList.add('visible');
+                  positionNoBtn();
+                  setupNoEvasion();
+                }, 400);
+              });
+            }, 500);
+          });
+        }, 1800);
+      });
+    });
+  }, 2200);
+
+  /* ── "no" button evasion ── */
+  const noBtn  = document.getElementById('btn-no');
+  const yesBtn = document.getElementById('btn-yes');
+  const btnRow = document.getElementById('btnRow');
+
+  function positionNoBtn() {
+    const yesRect = yesBtn.getBoundingClientRect();
+    const rowRect = btnRow.getBoundingClientRect();
+    noBtn.style.left = (yesRect.right - rowRect.left + 20) + 'px';
+    noBtn.style.top  = ((rowRect.height - noBtn.offsetHeight) / 2) + 'px';
+  }
+
+  function setupNoEvasion() {
+    const FLEE_RADIUS = 130;
+    const PADDING     = 20;
+
+    function flee(cx, cy) {
+      const nRect = noBtn.getBoundingClientRect();
+      const nCx = nRect.left + nRect.width  / 2;
+      const nCy = nRect.top  + nRect.height / 2;
+      const dx = cx - nCx;
+      const dy = cy - nCy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < FLEE_RADIUS) {
+        const angle = Math.atan2(dy, dx);
+        const power = (FLEE_RADIUS - dist + 35) * 0.5;
+        let newLeft = parseFloat(noBtn.style.left || 0) - Math.cos(angle) * power;
+        let newTop  = parseFloat(noBtn.style.top  || 0) - Math.sin(angle) * power;
+
+        const rowRect = btnRow.getBoundingClientRect();
+        const maxL = window.innerWidth  - rowRect.left - nRect.width  - PADDING;
+        const maxT = window.innerHeight - rowRect.top  - nRect.height - PADDING;
+        const minL = -rowRect.left + PADDING;
+        const minT = -rowRect.top  + PADDING;
+
+        noBtn.style.left = Math.min(Math.max(newLeft, minL), maxL) + 'px';
+        noBtn.style.top  = Math.min(Math.max(newTop,  minT), maxT) + 'px';
+      }
+    }
+
+    document.addEventListener('mousemove', e => flee(e.clientX, e.clientY));
+    document.addEventListener('touchmove', e => {
+      flee(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+  }
+
+  /* ── yes ── */
+  function handleYes() {
+    showScene(3, () => {
+      const ft  = document.getElementById('finalText');
+      const fs  = document.getElementById('finalSub');
+      setTimeout(() => { ft.textContent = 'yay!! see you thursday'; }, 380);
+      setTimeout(() => { fs.textContent = "can't wait"; }, 700);
+    });
+    launchHeartConfetti();
+  }
+
+  /* ── heart confetti ── */
+  function launchHeartConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx    = canvas.getContext('2d');
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function drawHeart(ctx, x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.5);
+      ctx.bezierCurveTo( size,   -size * 1.5,  size * 2, size * 0.5, 0,  size * 1.4);
+      ctx.bezierCurveTo(-size * 2, size * 0.5, -size,   -size * 1.5, 0, -size * 0.5);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const shades = ['rgba(255,255,255,0.9)','rgba(255,200,210,0.8)','rgba(255,160,180,0.75)','rgba(255,220,228,0.85)'];
+    const pieces = Array.from({ length: 80 }, () => ({
+      x:  Math.random() * canvas.width,
+      y: -20 - Math.random() * 180,
+      size: 4 + Math.random() * 8,
+      color: shades[Math.floor(Math.random() * shades.length)],
+      vx: (Math.random() - 0.5) * 2.5,
+      vy: 1.8 + Math.random() * 3,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.08,
+    }));
+
+    let alive = true;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let anyAlive = false;
+      pieces.forEach(p => {
+        p.x  += p.vx;
+        p.y  += p.vy;
+        p.rot += p.rotSpeed;
+        if (p.y < canvas.height + 40) anyAlive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        drawHeart(ctx, 0, 0, p.size);
+        ctx.restore();
+      });
+      if (anyAlive && alive) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+    setTimeout(() => { alive = false; }, 5500);
+  }
+</script>
+</body>
+</html>
